@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo School | Kundrathur, Chennai</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=DM+Sans:wght@200;300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{
+  --gold:#c9952a;--gold2:#f5c842;--saffron:#e05a00;--deep:#04060d;
+  --navy:#081028;--ink:#0b1535;--white:#fff;--cream:#fff8ee;
+  --g:rgba(201,149,42,0.18);--gb:rgba(201,149,42,0.28);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:'DM Sans',sans-serif;background:var(--deep);color:var(--white);overflow-x:hidden;cursor:none}
+
+/* CUSTOM CURSOR */
+.cursor{position:fixed;pointer-events:none;z-index:9999;mix-blend-mode:difference}
+.cursor-dot{width:8px;height:8px;background:var(--gold2);border-radius:50%;position:fixed;transform:translate(-50%,-50%);transition:width .2s,height .2s;z-index:9999;pointer-events:none}
+.cursor-ring{width:36px;height:36px;border:1.5px solid var(--gold2);border-radius:50%;position:fixed;transform:translate(-50%,-50%);transition:all .12s ease-out;z-index:9998;pointer-events:none;opacity:.6}
+body:hover .cursor-dot{width:10px;height:10px}
+
+/* THREE.JS CANVAS */
+#three-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--deep)}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--gold),var(--saffron));border-radius:4px}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:20px 60px;transition:all .5s;backdrop-filter:blur(0px)}
+nav.scrolled{backdrop-filter:blur(28px);background:rgba(4,6,13,.86);border-bottom:1px solid rgba(201,149,42,.14);padding:14px 60px}
+.nav-brand{display:flex;align-items:center;gap:14px;text-decoration:none}
+.nav-emblem{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--saffron));display:flex;align-items:center;justify-content:center;font-size:1.6rem;position:relative;overflow:hidden}
+.nav-emblem::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.2),transparent);pointer-events:none}
+.nav-title{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;background:linear-gradient(135deg,var(--gold2) 0%,var(--gold) 60%,var(--saffron) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1}
+.nav-subtitle{font-size:.6rem;color:rgba(255,255,255,.38);letter-spacing:.14em;text-transform:uppercase;margin-top:1px}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{text-decoration:none;color:rgba(255,255,255,.65);font-size:.78rem;font-weight:400;letter-spacing:.07em;text-transform:uppercase;transition:color .3s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:linear-gradient(90deg,var(--gold),var(--saffron));transition:width .35s}
+.nav-links a:hover{color:var(--gold2)}
+.nav-links a:hover::after{width:100%}
+.nav-apply{background:linear-gradient(135deg,var(--gold),var(--saffron));color:var(--deep)!important;padding:9px 24px!important;border-radius:50px!important;font-weight:600!important;font-size:.78rem!important}
+.nav-apply::after{display:none!important}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;z-index:600}
+.hamburger span{width:26px;height:2px;background:var(--white);border-radius:2px;transition:all .3s;display:block}
+
+/* MOBILE MENU */
+.mob-menu{position:fixed;inset:0;z-index:490;background:rgba(4,6,13,.98);backdrop-filter:blur(30px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:32px}
+.mob-menu.open{display:flex}
+.mob-menu a{font-family:'Playfair Display',serif;font-size:2rem;font-style:italic;color:rgba(255,255,255,.8);text-decoration:none;transition:color .3s}
+.mob-menu a:hover{color:var(--gold2)}
+
+/* ── HERO ── */
+#hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;z-index:1}
+.hero-inner{position:relative;z-index:3;text-align:center;padding:0 20px;max-width:1000px}
+.hero-pill{display:inline-flex;align-items:center;gap:10px;background:rgba(201,149,42,.1);border:1px solid var(--gb);border-radius:100px;padding:7px 20px 7px 10px;margin-bottom:32px;animation:riseIn 1.2s .1s both}
+.pill-dot{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--saffron));display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.pill-text{font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold2)}
+.hero-h1{font-family:'Playfair Display',serif;font-size:clamp(3.2rem,8vw,7.5rem);font-weight:900;line-height:.98;letter-spacing:-.02em;margin-bottom:16px;animation:riseIn 1.2s .25s both}
+.hero-h1 .line1{display:block;background:linear-gradient(135deg,#fff 0%,var(--gold2) 45%,var(--gold) 75%,var(--saffron) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-h1 .line2{display:block;font-style:italic;font-weight:400;font-size:clamp(1.6rem,4vw,3.5rem);color:rgba(255,255,255,.4);margin-top:10px}
+.hero-p{font-size:clamp(.9rem,1.6vw,1.15rem);color:rgba(255,255,255,.55);font-weight:300;max-width:620px;margin:24px auto 44px;line-height:1.78;animation:riseIn 1.2s .4s both;letter-spacing:.015em}
+.hero-cta{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;animation:riseIn 1.2s .55s both}
+.btn-main{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--gold),var(--saffron));color:var(--deep);padding:15px 38px;border-radius:100px;font-size:.88rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;box-shadow:0 8px 40px rgba(201,149,42,.4),0 0 0 0 rgba(201,149,42,.3);transition:all .35s;position:relative;overflow:hidden}
+.btn-main::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--gold2),var(--gold));opacity:0;transition:.35s}
+.btn-main:hover{transform:translateY(-4px);box-shadow:0 20px 56px rgba(201,149,42,.55)}
+.btn-main:hover::before{opacity:1}
+.btn-main span{position:relative;z-index:1}
+.btn-ghost{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(201,149,42,.3);color:rgba(255,255,255,.8);padding:15px 38px;border-radius:100px;font-size:.88rem;font-weight:400;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;backdrop-filter:blur(10px);background:rgba(201,149,42,.04);transition:all .35s}
+.btn-ghost:hover{border-color:var(--gold);background:rgba(201,149,42,.1);transform:translateY(-4px)}
+.hero-scroll{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;color:rgba(255,255,255,.28);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;z-index:3;animation:riseIn 1.2s 1s both}
+.hero-scroll-bar{width:1px;height:52px;background:linear-gradient(var(--gold),transparent);animation:scrollBar 2.2s ease-in-out infinite}
+@keyframes scrollBar{0%,100%{transform:scaleY(1);opacity:1}50%{transform:scaleY(.4);opacity:.3}}
+
+/* HERO FLOATING ORBS */
+.orbs{position:absolute;inset:0;pointer-events:none;z-index:2}
+.orb{position:absolute;border-radius:50%}
+.orb1{width:420px;height:420px;top:5%;right:3%;background:radial-gradient(circle at 30% 30%,rgba(201,149,42,.13) 0%,rgba(224,90,0,.06) 50%,transparent 75%);animation:orbF1 10s ease-in-out infinite}
+.orb2{width:280px;height:280px;bottom:10%;left:3%;background:radial-gradient(circle,rgba(8,16,40,.9),rgba(201,149,42,.09) 70%);border:1px solid rgba(201,149,42,.13);animation:orbF2 13s ease-in-out infinite}
+.orb3{width:160px;height:160px;top:28%;left:8%;background:radial-gradient(circle,rgba(224,90,0,.12),transparent 70%);animation:orbF3 8s ease-in-out infinite}
+.orb4{width:100px;height:100px;top:60%;right:10%;background:radial-gradient(circle,rgba(245,200,66,.1),transparent);animation:orbF3 11s ease-in-out infinite reverse}
+@keyframes orbF1{0%,100%{transform:translateY(0) rotate(0deg)}33%{transform:translateY(-26px) rotate(8deg)}66%{transform:translateY(16px) rotate(-5deg)}}
+@keyframes orbF2{0%,100%{transform:translateY(0)}50%{transform:translateY(-32px) rotate(10deg)}}
+@keyframes orbF3{0%,100%{transform:translateY(0)}50%{transform:translateY(22px)}}
+@keyframes riseIn{from{opacity:0;transform:translateY(50px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── MARQUEE STRIP ── */
+.marquee-wrap{position:relative;z-index:2;overflow:hidden;border-top:1px solid rgba(201,149,42,.12);border-bottom:1px solid rgba(201,149,42,.12);background:rgba(201,149,42,.035);padding:14px 0;backdrop-filter:blur(20px)}
+.marquee-track{display:flex;gap:0;white-space:nowrap;animation:marqueeSlide 30s linear infinite}
+.marquee-item{display:inline-flex;align-items:center;gap:16px;padding:0 32px;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.45)}
+.marquee-item em{color:var(--gold);font-style:normal;font-weight:600}
+.marquee-dot{width:4px;height:4px;border-radius:50%;background:var(--gold);opacity:.6}
+@keyframes marqueeSlide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ── STATS ── */
+.stats-section{position:relative;z-index:2;padding:80px 0}
+.stats-wrap{max-width:1100px;margin:0 auto;padding:0 60px;display:grid;grid-template-columns:repeat(5,1fr);gap:0}
+.stat-box{text-align:center;padding:32px 20px;border-right:1px solid rgba(201,149,42,.12);opacity:0;transform:translateY(24px);transition:all .7s cubic-bezier(.22,1,.36,1)}
+.stat-box:last-child{border-right:none}
+.stat-box.vis{opacity:1;transform:translateY(0)}
+.stat-n{font-family:'Playfair Display',serif;font-size:3.2rem;font-weight:900;line-height:1;background:linear-gradient(135deg,var(--gold2),var(--saffron));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-l{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-top:6px}
+
+/* ── PRINCIPAL ── */
+#principal{position:relative;z-index:2;padding:100px 0;background:linear-gradient(180deg,var(--deep) 0%,rgba(8,16,40,.5) 100%)}
+.principal-wrap{max-width:1200px;margin:0 auto;padding:0 60px;display:grid;grid-template-columns:480px 1fr;gap:80px;align-items:center}
+.principal-frame{position:relative;border-radius:28px;overflow:hidden}
+.principal-img{height:580px;width:100%;object-fit:cover;object-position:top center;filter:saturate(1.1)}
+.principal-img-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(4,6,13,.88) 0%,rgba(4,6,13,.2) 50%,transparent 100%)}
+.principal-badge{position:absolute;bottom:28px;left:28px;right:28px;background:rgba(4,6,13,.78);backdrop-filter:blur(20px);border:1px solid var(--gb);border-radius:16px;padding:18px 22px}
+.pb-name{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--gold2)}
+.pb-role{font-size:.72rem;color:rgba(255,255,255,.45);letter-spacing:.08em;margin-top:3px}
+.pb-rating{display:flex;gap:4px;margin-top:8px;color:var(--gold);font-size:.85rem}
+.principal-content .sec-badge{margin-bottom:20px}
+.principal-blockquote{font-family:'DM Serif Display',serif;font-size:clamp(1.1rem,2vw,1.55rem);font-style:italic;color:rgba(255,255,255,.88);line-height:1.62;border-left:3px solid var(--gold);padding-left:24px;margin:28px 0 26px}
+.principal-text{font-size:.92rem;color:rgba(255,255,255,.58);line-height:1.9;margin-bottom:14px}
+.principal-sig{font-family:'Playfair Display',serif;font-style:italic;font-size:1.5rem;color:var(--gold2);margin-top:28px}
+
+/* SHARED BADGE */
+.sec-badge{display:inline-flex;align-items:center;gap:10px;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+.sec-badge::before{content:'';width:28px;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+.sec-h{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3.6rem);font-weight:700;line-height:1.08;margin-bottom:18px}
+.sec-h em{font-style:italic;background:linear-gradient(135deg,var(--gold2),var(--saffron));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sec-p{color:rgba(255,255,255,.55);font-size:.93rem;line-height:1.85;max-width:560px}
+
+/* ── ABOUT ── */
+#about{position:relative;z-index:2;padding:100px 0}
+.about-wrap{max-width:1200px;margin:0 auto;padding:0 60px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.about-card{background:linear-gradient(145deg,rgba(8,16,40,.95),rgba(4,6,13,.98));border:1px solid var(--gb);border-radius:28px;overflow:hidden;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.22,1,.36,1);animation:floatCard 7s ease-in-out infinite}
+@keyframes floatCard{0%,100%{transform:rotateY(-7deg) rotateX(3deg) translateY(0)}50%{transform:rotateY(-4deg) rotateX(1.5deg) translateY(-14px)}}
+.about-card:hover{animation:none;transform:rotateY(0) rotateX(0) translateY(-10px) scale(1.01)}
+.ac-header{background:linear-gradient(135deg,rgba(201,149,42,.15),rgba(224,90,0,.07));padding:36px;border-bottom:1px solid var(--gb);display:flex;align-items:center;gap:16px}
+.ac-icon{font-size:3.2rem;filter:drop-shadow(0 6px 18px rgba(201,149,42,.45));animation:iconSpin 25s linear infinite}
+@keyframes iconSpin{0%,100%{filter:drop-shadow(0 6px 18px rgba(201,149,42,.45))}50%{filter:drop-shadow(0 6px 18px rgba(224,90,0,.5))}}
+.ac-title h3{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:700;color:var(--gold2)}
+.ac-title p{font-size:.72rem;color:rgba(255,255,255,.38);margin-top:3px}
+.ac-body{padding:36px}
+.ac-quote{font-family:'DM Serif Display',serif;font-size:1.08rem;font-style:italic;color:rgba(255,255,255,.82);line-height:1.72;border-left:2px solid var(--gold);padding-left:20px;margin-bottom:28px}
+.ac-facts{display:flex;flex-direction:column;gap:13px}
+.af{display:flex;align-items:flex-start;gap:13px;font-size:.83rem;color:rgba(255,255,255,.6);line-height:1.5}
+.af-icon{min-width:30px;height:30px;border-radius:8px;background:rgba(201,149,42,.1);border:1px solid rgba(201,149,42,.22);display:flex;align-items:center;justify-content:center;font-size:.95rem}
+.about-badges{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.ab{background:rgba(201,149,42,.08);border:1px solid rgba(201,149,42,.22);border-radius:12px;padding:14px 20px;text-align:center;min-width:90px}
+.ab-val{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--gold2);line-height:1}
+.ab-lbl{font-size:.65rem;color:rgba(255,255,255,.38);margin-top:3px;letter-spacing:.06em}
+
+/* ── SCHOOL PHOTO SHOWCASE ── */
+#showcase{position:relative;z-index:2;padding:100px 0;background:radial-gradient(ellipse at 50% 0%,rgba(8,16,40,.7) 0%,var(--deep) 70%)}
+.showcase-wrap{max-width:1300px;margin:0 auto;padding:0 60px}
+.showcase-hdr{text-align:center;margin-bottom:60px}
+.showcase-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr;grid-template-rows:280px 280px;gap:16px}
+.sg-item{border-radius:20px;overflow:hidden;position:relative;cursor:pointer}
+.sg-item:first-child{grid-row:span 2}
+.sg-img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.22,1,.36,1),filter .6s}
+.sg-item:hover .sg-img{transform:scale(1.07);filter:brightness(1.08)}
+.sg-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(4,6,13,.75) 0%,rgba(4,6,13,.1) 50%,transparent 100%);transition:background .4s}
+.sg-item:hover .sg-overlay{background:linear-gradient(to top,rgba(4,6,13,.6) 0%,rgba(4,6,13,.2) 100%)}
+.sg-tag{position:absolute;bottom:20px;left:20px;background:rgba(4,6,13,.7);backdrop-filter:blur(12px);border:1px solid var(--gb);border-radius:8px;padding:7px 14px;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2)}
+.sg-border{position:absolute;inset:0;border-radius:20px;border:1px solid rgba(201,149,42,0);transition:border-color .4s}
+.sg-item:hover .sg-border{border-color:rgba(201,149,42,.4)}
+
+/* ── PROGRAMS ── */
+#programs{position:relative;z-index:2;padding:100px 0}
+.prog-wrap{max-width:1200px;margin:0 auto;padding:0 60px}
+.prog-hdr{text-align:center;margin-bottom:56px}
+.prog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.pg-card{background:rgba(255,255,255,.035);border:1px solid rgba(201,149,42,.18);border-radius:22px;padding:36px 28px;position:relative;overflow:hidden;transition:all .45s cubic-bezier(.22,1,.36,1);opacity:0;transform:translateY(32px)}
+.pg-card.vis{opacity:1;transform:translateY(0)}
+.pg-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,149,42,.07),transparent);opacity:0;transition:.4s}
+.pg-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transform:scaleX(0);transition:.4s}
+.pg-card:hover{border-color:rgba(201,149,42,.45);transform:translateY(-10px);box-shadow:0 30px 70px rgba(0,0,0,.45),0 0 60px rgba(201,149,42,.06)}
+.pg-card:hover::before{opacity:1}
+.pg-card:hover::after{transform:scaleX(1)}
+.pg-icon{font-size:2.6rem;margin-bottom:20px;display:block;filter:drop-shadow(0 4px 14px rgba(201,149,42,.35))}
+.pg-grade{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:9px}
+.pg-title{font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:700;margin-bottom:13px}
+.pg-desc{font-size:.84rem;color:rgba(255,255,255,.5);line-height:1.75}
+.pg-num{position:absolute;bottom:16px;right:22px;font-family:'Playfair Display',serif;font-size:5.5rem;font-weight:900;color:rgba(201,149,42,.045);line-height:1}
+
+/* ── ACHIEVEMENTS ── */
+#achievements{position:relative;z-index:2;padding:100px 0;background:linear-gradient(180deg,var(--deep) 0%,rgba(8,16,40,.4) 100%)}
+.ach-wrap{max-width:1200px;margin:0 auto;padding:0 60px}
+.ach-hdr{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end;margin-bottom:56px}
+.ach-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.ach-c{background:rgba(255,255,255,.032);border:1px solid rgba(201,149,42,.16);border-radius:18px;padding:28px 20px;position:relative;overflow:hidden;transition:all .4s;opacity:0;transform:translateY(22px)}
+.ach-c.vis{opacity:1;transform:translateY(0)}
+.ach-c:hover{border-color:rgba(201,149,42,.45);transform:translateY(-7px);background:rgba(201,149,42,.055)}
+.ach-c::before{content:'';position:absolute;top:0;right:0;width:60px;height:60px;background:radial-gradient(circle at top right,rgba(201,149,42,.1),transparent 60%)}
+.ach-ico{font-size:2.3rem;margin-bottom:14px}
+.ach-yr{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.ach-title{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;margin-bottom:8px;line-height:1.3}
+.ach-desc{font-size:.78rem;color:rgba(255,255,255,.48);line-height:1.65}
+.ach-trophy{position:absolute;top:16px;right:16px;font-size:1.1rem;opacity:.18}
+
+/* ── EVENTS ── */
+#events{position:relative;z-index:2;padding:100px 0}
+.ev-wrap{max-width:1200px;margin:0 auto;padding:0 60px}
+.ev-hdr{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:52px;gap:20px;flex-wrap:wrap}
+.ev-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:22px}
+.ev-main{border-radius:24px;overflow:hidden;position:relative;height:520px}
+.ev-main img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.ev-main:hover img{transform:scale(1.04)}
+.ev-main-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(4,6,13,.9) 0%,rgba(4,6,13,.2) 60%,transparent 100%)}
+.ev-main-content{position:absolute;bottom:0;left:0;right:0;padding:36px}
+.ev-tag{display:inline-block;background:linear-gradient(135deg,var(--gold),var(--saffron));color:var(--deep);font-size:.62rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:5px 14px;border-radius:100px;margin-bottom:12px}
+.ev-main-title{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;line-height:1.25;margin-bottom:10px}
+.ev-meta{font-size:.75rem;color:rgba(255,255,255,.5);display:flex;align-items:center;gap:12px}
+.ev-side{display:flex;flex-direction:column;gap:18px}
+.ev-card{border-radius:18px;overflow:hidden;position:relative;height:157px}
+.ev-card img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.ev-card:hover img{transform:scale(1.07)}
+.ev-card-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(4,6,13,.85) 0%,transparent 60%)}
+.ev-card-content{position:absolute;bottom:0;left:0;right:0;padding:18px}
+.ev-card-tag{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
+.ev-card-title{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:600;line-height:1.25}
+.ev-card-date{font-size:.7rem;color:rgba(255,255,255,.45);margin-top:4px}
+
+/* ── GALLERY ── */
+#gallery{position:relative;z-index:2;padding:100px 0;background:radial-gradient(ellipse at 50% 50%,rgba(8,16,40,.5) 0%,var(--deep) 70%)}
+.gal-wrap{max-width:1300px;margin:0 auto;padding:0 60px}
+.gal-hdr{text-align:center;margin-bottom:48px}
+.gal-filters{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:36px}
+.gf{padding:8px 22px;border-radius:100px;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(201,149,42,.22);background:transparent;color:rgba(255,255,255,.55);cursor:pointer;transition:all .3s;font-family:'DM Sans',sans-serif}
+.gf.active,.gf:hover{background:linear-gradient(135deg,var(--gold),var(--saffron));border-color:transparent;color:var(--deep);font-weight:600}
+.gal-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:220px;gap:14px}
+.gal-grid .gi:nth-child(1){grid-column:span 2;grid-row:span 2}
+.gal-grid .gi:nth-child(6){grid-column:span 2}
+.gi{border-radius:16px;overflow:hidden;position:relative;cursor:pointer;opacity:0;transform:scale(.93);transition:all .55s cubic-bezier(.22,1,.36,1)}
+.gi.vis{opacity:1;transform:scale(1)}
+.gi img{width:100%;height:100%;object-fit:cover;transition:transform .55s}
+.gi:hover img{transform:scale(1.09)}
+.gi-ov{position:absolute;inset:0;background:rgba(4,6,13,0);display:flex;align-items:center;justify-content:center;transition:.4s}
+.gi:hover .gi-ov{background:rgba(4,6,13,.48)}
+.gi-zoom{font-size:1.8rem;opacity:0;transform:scale(.5);transition:.35s}
+.gi:hover .gi-zoom{opacity:1;transform:scale(1)}
+.gi-border{position:absolute;inset:0;border-radius:16px;border:1px solid rgba(201,149,42,0);transition:.4s}
+.gi:hover .gi-border{border-color:rgba(201,149,42,.45)}
+
+/* LIGHTBOX */
+.lb{position:fixed;inset:0;z-index:1000;background:rgba(4,6,13,.97);display:none;align-items:center;justify-content:center;padding:20px}
+.lb.open{display:flex}
+.lb img{max-width:90vw;max-height:86vh;border-radius:16px;object-fit:contain}
+.lb-x{position:absolute;top:24px;right:28px;font-size:2rem;color:var(--white);cursor:pointer;opacity:.65;transition:.3s;background:none;border:none;line-height:1}
+.lb-x:hover{opacity:1;transform:rotate(90deg)}
+
+/* ── PILLARS ── */
+#pillars{position:relative;z-index:2;padding:100px 0}
+.pillars-wrap{max-width:1200px;margin:0 auto;padding:0 60px;display:grid;grid-template-columns:1fr 1.5fr;gap:80px;align-items:center}
+.pl-list{margin-top:32px;display:flex;flex-direction:column;gap:6px}
+.pl-item{display:flex;gap:18px;align-items:flex-start;padding:20px 24px;border-radius:16px;border:1px solid transparent;cursor:pointer;transition:all .35s;opacity:0;transform:translateX(-22px)}
+.pl-item.vis{opacity:1;transform:translateX(0)}
+.pl-item.active,.pl-item:hover{background:rgba(201,149,42,.07);border-color:rgba(201,149,42,.25)}
+.pl-n{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:rgba(201,149,42,.22);line-height:1;flex-shrink:0;width:36px}
+.pl-c h4{font-size:.95rem;font-weight:500;margin-bottom:5px}
+.pl-c p{font-size:.82rem;color:rgba(255,255,255,.45);line-height:1.65}
+
+/* 3D ROTATING SPHERE VISUAL */
+.sphere-scene{display:flex;align-items:center;justify-content:center;height:480px;position:relative}
+.sphere-canvas-wrap{width:400px;height:400px;position:relative}
+#sphere-canvas{width:100%;height:100%;border-radius:50%;display:block}
+.sphere-ring{position:absolute;border-radius:50%;border-style:solid;pointer-events:none}
+.sr1{width:440px;height:440px;top:-20px;left:-20px;border-width:1px;border-color:rgba(201,149,42,.15);animation:ringS1 12s linear infinite}
+.sr2{width:500px;height:500px;top:-50px;left:-50px;border-width:1px;border-color:rgba(224,90,0,.1);animation:ringS1 20s linear infinite reverse}
+.sr3{width:360px;height:360px;top:20px;left:20px;border-width:1px;border-color:rgba(245,200,66,.08);animation:ringS1 8s linear infinite}
+@keyframes ringS1{from{transform:rotateX(65deg) rotateZ(0)}to{transform:rotateX(65deg) rotateZ(360deg)}}
+.sphere-glow{position:absolute;inset:-40px;border-radius:50%;background:radial-gradient(circle,rgba(201,149,42,.12) 0%,transparent 65%);pointer-events:none}
+.sphere-label{position:absolute;font-family:'Playfair Display',serif;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+.sl1{top:10%;left:50%;transform:translateX(-50%)}
+.sl2{bottom:10%;left:50%;transform:translateX(-50%)}
+.sl3{left:-60px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl}
+.sl4{right:-60px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl}
+
+/* ── FACILITIES ── */
+#facilities{position:relative;z-index:2;padding:100px 0;background:linear-gradient(180deg,var(--deep) 0%,rgba(8,16,40,.3) 100%)}
+.fac-wrap{max-width:1200px;margin:0 auto;padding:0 60px}
+.fac-hdr{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end;margin-bottom:52px}
+.fac-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.fc-card{background:rgba(255,255,255,.032);border:1px solid rgba(201,149,42,.16);border-radius:18px;padding:28px 20px;text-align:center;transition:all .4s;opacity:0;transform:scale(.9);position:relative;overflow:hidden}
+.fc-card.vis{opacity:1;transform:scale(1)}
+.fc-card::before{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transform:scaleX(0);transition:.4s}
+.fc-card:hover{border-color:rgba(201,149,42,.45);transform:scale(1.05) translateY(-5px);background:rgba(201,149,42,.058)}
+.fc-card:hover::before{transform:scaleX(1)}
+.fc-ico{font-size:2.2rem;margin-bottom:13px;display:block}
+.fc-name{font-size:.85rem;font-weight:500;color:rgba(255,255,255,.8);margin-bottom:4px}
+.fc-desc{font-size:.72rem;color:rgba(255,255,255,.38);line-height:1.5}
+
+/* ── TESTIMONIALS ── */
+#testimonials{position:relative;z-index:2;padding:100px 0}
+.testi-wrap{max-width:1200px;margin:0 auto;padding:0 60px}
+.testi-hdr{text-align:center;margin-bottom:52px}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.tc{background:rgba(255,255,255,.032);border:1px solid rgba(201,149,42,.16);border-radius:22px;padding:32px;transition:all .4s;opacity:0;transform:translateY(22px);position:relative;overflow:hidden}
+.tc.vis{opacity:1;transform:translateY(0)}
+.tc::before{content:'"';position:absolute;top:-10px;right:20px;font-family:'Playfair Display',serif;font-size:8rem;font-weight:900;color:rgba(201,149,42,.06);line-height:1;pointer-events:none}
+.tc:hover{border-color:rgba(201,149,42,.42);transform:translateY(-8px);box-shadow:0 24px 60px rgba(0,0,0,.38)}
+.tc-stars{color:var(--gold);font-size:.9rem;margin-bottom:16px;letter-spacing:2px}
+.tc-quote{font-family:'DM Serif Display',serif;font-size:1.02rem;font-style:italic;color:rgba(255,255,255,.72);line-height:1.78;margin-bottom:24px}
+.tc-author{display:flex;align-items:center;gap:13px}
+.tc-av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--saffron));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;color:var(--deep);flex-shrink:0}
+.tc-name{font-weight:500;font-size:.85rem}
+.tc-role{font-size:.72rem;color:rgba(255,255,255,.38);margin-top:1px}
+
+/* ── ADMISSION CTA ── */
+#admission{position:relative;z-index:2;text-align:center;padding:120px 40px;overflow:hidden;background:linear-gradient(135deg,rgba(8,16,40,.98),rgba(4,6,13,.99));border-top:1px solid rgba(201,149,42,.15);border-bottom:1px solid rgba(201,149,42,.15)}
+.cta-bg-orb{position:absolute;border-radius:50%;pointer-events:none}
+.cbo1{width:600px;height:600px;top:-250px;left:-150px;background:radial-gradient(circle,rgba(201,149,42,.07) 0%,transparent 65%);animation:orbGlow 7s ease-in-out infinite}
+.cbo2{width:500px;height:500px;bottom:-200px;right:-100px;background:radial-gradient(circle,rgba(224,90,0,.06) 0%,transparent 65%);animation:orbGlow 9s ease-in-out infinite reverse}
+@keyframes orbGlow{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.25);opacity:1}}
+.cta-inner{position:relative;z-index:2}
+.cta-live-badge{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--gold),var(--saffron));color:var(--deep);font-size:.68rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:7px 20px;border-radius:100px;margin-bottom:28px;animation:ctaPulse 2.5s ease-in-out infinite}
+@keyframes ctaPulse{0%,100%{box-shadow:0 0 0 0 rgba(201,149,42,.5)}50%{box-shadow:0 0 0 14px rgba(201,149,42,0)}}
+.cta-h{font-family:'Playfair Display',serif;font-size:clamp(2.5rem,6vw,5rem);font-weight:900;line-height:1.02;margin-bottom:20px}
+.cta-p{color:rgba(255,255,255,.5);font-size:1.02rem;max-width:480px;margin:0 auto 44px;line-height:1.75}
+.cta-details{display:flex;gap:36px;justify-content:center;flex-wrap:wrap;margin-top:40px}
+.cd{display:flex;align-items:center;gap:10px;font-size:.82rem;color:rgba(255,255,255,.5)}
+.cd-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex-shrink:0}
+
+/* ── FOOTER ── */
+footer{position:relative;z-index:2;background:rgba(2,4,10,.98);border-top:1px solid rgba(201,149,42,.1);padding:70px 0 30px}
+.footer-inner{max-width:1200px;margin:0 auto;padding:0 60px}
+.footer-grid{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;gap:48px;margin-bottom:52px}
+.fg-brand h3{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;background:linear-gradient(135deg,var(--gold2),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px}
+.fg-brand p{font-size:.8rem;color:rgba(255,255,255,.32);line-height:1.78;max-width:260px}
+.fg-brand .contact-chip{display:flex;align-items:center;gap:8px;margin-top:16px;background:rgba(201,149,42,.07);border:1px solid rgba(201,149,42,.18);border-radius:10px;padding:10px 14px;font-size:.78rem;color:rgba(255,255,255,.55);text-decoration:none;transition:all .3s}
+.fg-brand .contact-chip:hover{border-color:var(--gold);color:var(--gold2)}
+.fg-col h4{font-size:.63rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.fg-col ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.fg-col a{font-size:.8rem;color:rgba(255,255,255,.38);text-decoration:none;transition:color .3s;display:block}
+.fg-col a:hover{color:var(--gold2)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.055);padding-top:28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+.footer-bottom p{font-size:.72rem;color:rgba(255,255,255,.22)}
+.footer-socials{display:flex;gap:10px}
+.fsoc{width:36px;height:36px;border-radius:50%;border:1px solid rgba(201,149,42,.2);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.4);text-decoration:none;font-size:.8rem;transition:all .3s}
+.fsoc:hover{border-color:var(--gold);color:var(--gold);background:rgba(201,149,42,.08);transform:translateY(-3px)}
+
+/* REVEAL ANIMATION */
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .75s,transform .75s cubic-bezier(.22,1,.36,1)}
+.reveal.vis{opacity:1;transform:translateY(0)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1100px){
+  nav{padding:16px 30px}
+  nav.scrolled{padding:12px 30px}
+  .nav-links{gap:20px}
+  .stats-wrap,.principal-wrap,.about-wrap,.showcase-wrap,.prog-wrap,.ach-wrap,.ev-wrap,.gal-wrap,.pillars-wrap,.fac-wrap,.testi-wrap,.footer-inner{padding:0 30px}
+}
+@media(max-width:900px){
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .principal-wrap,.about-wrap,.pillars-wrap,.fac-hdr,.ach-hdr{grid-template-columns:1fr;gap:40px}
+  .stats-wrap{grid-template-columns:1fr 1fr;gap:0}
+  .stat-box{border-right:none;border-bottom:1px solid rgba(201,149,42,.12)}
+  .prog-grid,.testi-grid{grid-template-columns:1fr 1fr}
+  .ach-grid{grid-template-columns:1fr 1fr}
+  .fac-grid{grid-template-columns:repeat(3,1fr)}
+  .showcase-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .showcase-grid .sg-item:first-child{grid-row:span 1;grid-column:span 2}
+  .ev-grid{grid-template-columns:1fr}
+  .ev-main{height:340px}
+  .gal-grid{grid-template-columns:1fr 1fr;grid-auto-rows:180px}
+  .gal-grid .gi:nth-child(1){grid-column:span 2;grid-row:span 1}
+  .gal-grid .gi:nth-child(6){grid-column:span 1}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  section{padding:70px 0}
+}
+@media(max-width:600px){
+  .prog-grid,.testi-grid,.ach-grid,.fac-grid{grid-template-columns:1fr}
+  .hero-h1{font-size:2.8rem}
+  .stats-wrap{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- THREE.JS CANVAS -->
+<canvas id="three-canvas"></canvas>
+
+<!-- MOBILE MENU -->
+<div class="mob-menu" id="mobMenu">
+  <a href="#principal" onclick="closeMob()">Principal</a>
+  <a href="#about" onclick="closeMob()">About</a>
+  <a href="#programs" onclick="closeMob()">Programs</a>
+  <a href="#achievements" onclick="closeMob()">Achievements</a>
+  <a href="#events" onclick="closeMob()">Events</a>
+  <a href="#gallery" onclick="closeMob()">Gallery</a>
+  <a href="#facilities" onclick="closeMob()">Facilities</a>
+  <a href="#admission" onclick="closeMob()" style="color:var(--gold2)">Admissions →</a>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a class="nav-brand" href="#">
+    <div class="nav-emblem">🪷</div>
+    <div>
+      <div class="nav-title">Demo</div>
+      <div class="nav-subtitle">School</div>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#principal">Principal</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#programs">Programs</a></li>
+    <li><a href="#achievements">Honours</a></li>
+    <li><a href="#events">Events</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#facilities">Campus</a></li>
+    <li><a href="#admission" class="nav-apply">Apply Now</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMob()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="orbs">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+    <div class="orb orb4"></div>
+  </div>
+  <div class="hero-inner">
+    <div class="hero-pill">
+      <div class="pill-dot">🪷</div>
+      <span class="pill-text">Demo School· Est. 1969 · CBSE Affiliated</span>
+    </div>
+    <h1 class="hero-h1">
+      <span class="line1">Demo<br>School</span>
+      <span class="line2">SCHOOL, Address </span>
+    </h1>
+    <p class="hero-p">Rooted in the timeless wisdom of WS, Demo School has been shaping brilliant minds and noble hearts in suburban xxxxx for over five decades — where every child's potential is a fire waiting to be lit.</p>
+    <div class="hero-cta">
+      <a href="#admission" class="btn-main"><span>🎓 Apply for Admission</span></a>
+      <a href="#showcase" class="btn-ghost"><span>🏫 See Our School</span></a>
+    </div>
+  </div>
+  <div class="hero-scroll"><span>Discover</span><div class="hero-scroll-bar"></div></div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item"><span class="marquee-dot"></span>CBSE Affiliated School<span class="marquee-dot"></span></span>
+    <span class="marquee-item"><em>56+ Years of Excellence</em><span class="marquee-dot"></span></span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Address<span class="marquee-dot"></span></span>
+    <span class="marquee-item"><em>99% Board Pass Rate</em><span class="marquee-dot"></span></span>
+    <span class="marquee-item"><span class="marquee-dot"></span>LKG to Class XII<span class="marquee-dot"></span></span>
+    <span class="marquee-item"><em>Demo School Society</em><span class="marquee-dot"></span></span>
+    <span class="marquee-item"><span class="marquee-dot"></span>4.8★ Rated School<span class="marquee-dot"></span></span>
+    <span class="marquee-item"><em>Affordable Quality Education</em><span class="marquee-dot"></span></span>
+    <!-- Duplicate for infinite -->
+    <span class="marquee-item"><span class="marquee-dot"></span>CBSE Affiliated School<span class="marquee-dot"></span></span>
+    <span class="marquee-item"><em>56+ Years of Excellence</em><span class="marquee-dot"></span></span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Address<span class="marquee-dot"></span></span>
+    <span class="marquee-item"><em>99% Board Pass Rate</em><span class="marquee-dot"></span></span>
+    <span class="marquee-item"><span class="marquee-dot"></span>LKG to Class XII<span class="marquee-dot"></span></span>
+    <span class="marquee-item"><em>Demo School Society</em><span class="marquee-dot"></span></span>
+    <span class="marquee-item"><span class="marquee-dot"></span>4.8★ Rated School<span class="marquee-dot"></span></span>
+    <span class="marquee-item"><em>Affordable Quality Education</em><span class="marquee-dot"></span></span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-section">
+  <div class="stats-wrap">
+    <div class="stat-box"><div class="stat-n" data-target="25">0</div><div class="stat-l">Years of Excellence</div></div>
+    <div class="stat-box"><div class="stat-n" data-target="3500">0</div><div class="stat-l">Alumni Worldwide</div></div>
+    <div class="stat-box"><div class="stat-n" data-target="90">0</div><div class="stat-l">Qualified Faculty</div></div>
+    <div class="stat-box"><div class="stat-n" data-target="99">0</div><div class="stat-l">% Board Pass Rate</div></div>
+    <div class="stat-box"><div class="stat-n" data-target="28">0</div><div class="stat-l">WS Network Schools</div></div>
+  </div>
+</div>
+
+<!-- PRINCIPAL MESSAGE -->
+<section id="principal">
+  <div class="principal-wrap">
+    <div class="reveal">
+      <div class="principal-frame">
+        <img class="principal-img" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=700&q=85&auto=format&fit=crop&crop=top" alt="Principal MNCVV" loading="lazy">
+        <div class="principal-img-overlay"></div>
+        <div class="principal-badge">
+          <div class="pb-name">Principal, Demo School</div>
+          <div class="pb-role">Demo School, Address</div>
+          <div class="pb-rating">★★★★★ <span style="font-size:.7rem;color:rgba(255,255,255,.4);margin-left:6px">Rated 4.8 · 107 Reviews</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="sec-badge">Principal's Message</div>
+      <h2 class="sec-h">A Message of<br><em>Inspiration & Hope</em></h2>
+      <div class="principal-blockquote">"Education is not the filling of a bucket, but the lighting of a fire."</div>
+      <p class="principal-text">Dear Students, Parents, and Visitors — Welcome to WeSolve Demo School. For over five decades, our school has stood as a beacon of hope, knowledge, and transformation for the families of Tamil Nadu and surrounding communities of Address.</p>
+      <p class="principal-text">Guided by WS's vision and the WS Educational Society's unwavering commitment, we believe every child is a universe of potential. Our dedicated faculty kindle that spark of curiosity, nurture it with care, and shape it into lasting brilliance.</p>
+      <p class="principal-text">We are proud of our academic achievements, our vibrant co-curricular culture, and most importantly — the character of our students. Together, we build a legacy that makes Demo School not just a school, but a lifelong family.</p>
+      <div class="principal-sig">— Principal, Demo School</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" style="background:radial-gradient(ellipse at 50% 0%,rgba(8,16,40,.55) 0%,var(--deep) 70%)">
+  <div class="about-wrap">
+    <div class="reveal">
+      <div class="sec-badge">Our Story</div>
+      <h2 class="sec-h">Education that<br><em>Transforms Lives</em></h2>
+      <p class="sec-p">Founded under the Demo School Society — registered in 1969 by visionaries who contributed to the construction of the Rock Memorial for Swami Vivekananda at Kanyakumari — Demo School was born from a noble mission: bring quality education to every family, regardless of economic background.</p>
+      <p class="sec-p" style="margin-top:18px">Address, we serve as a CBSE-affiliated unit of the WS network — one of 20 schools transforming 20,000+ lives daily across Address.</p>
+      <div class="about-badges">
+        <div class="ab"><div class="ab-val">CBSE</div><div class="ab-lbl">Board</div></div>
+        <div class="ab"><div class="ab-val">Co-Ed</div><div class="ab-lbl">Day School</div></div>
+        <div class="ab"><div class="ab-val">4.8★</div><div class="ab-lbl">107 Reviews</div></div>
+        <div class="ab"><div class="ab-val">600069</div><div class="ab-lbl">Pincode</div></div>
+      </div>
+    </div>
+    <div class="reveal" style="perspective:1200px">
+      <div class="about-card">
+        <div class="ac-header">
+          <div class="ac-icon">🪷</div>
+          <div class="ac-title"><h3>Our Guiding Light</h3><p>WS's Vision for India</p></div>
+        </div>
+        <div class="ac-body">
+          <div class="ac-quote">"Education is the manifestation of the perfection already in man."<br>— WS</div>
+          <div class="ac-facts">
+            <div class="af"><div class="af-icon">📍</div>Address– xxxxxx</div>
+            <div class="af"><div class="af-icon">📞</div>9840813600 &nbsp;|&nbsp; +91 9840813600</div>
+            <div class="af"><div class="af-icon">✉️</div>ws@gmail.com &nbsp;|&nbsp; school@gmail.com</div>
+            <div class="af"><div class="af-icon">🌐</div>www.demoschool.in</div>
+            <div class="af"><div class="af-icon">🏛️</div>Unit of WS Society (Regd.)i</div>
+            <div class="af"><div class="af-icon">📅</div>School Code: xxxxxxxxxxx · Student-Teacher Ratio x:x</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCHOOL PHOTO SHOWCASE -->
+<section id="showcase">
+  <div class="showcase-wrap">
+    <div class="showcase-hdr reveal">
+      <div class="sec-badge" style="justify-content:center">Our Campus</div>
+      <h2 class="sec-h" style="text-align:center">Experience <em>Demo School</em></h2>
+      <p class="sec-p" style="margin:0 auto;text-align:center">A vibrant campus where learning meets life — every corner of Demo School tells a story of growth, achievement, and community.</p>
+    </div>
+    <div class="showcase-grid">
+      <div class="sg-item reveal">
+        <img class="sg-img" src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=900&q=85&auto=format&fit=crop" alt="School Building" loading="lazy">
+        <div class="sg-overlay"></div>
+        <div class="sg-border"></div>
+        <div class="sg-tag">🏫 School Campus</div>
+      </div>
+      <div class="sg-item reveal">
+        <img class="sg-img" src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600&q=85&auto=format&fit=crop" alt="Students Learning" loading="lazy">
+        <div class="sg-overlay"></div>
+        <div class="sg-border"></div>
+        <div class="sg-tag">📚 Classrooms</div>
+      </div>
+      <div class="sg-item reveal">
+        <img class="sg-img" src="https://images.unsplash.com/photo-1544717305-2782549b5136?w=600&q=85&auto=format&fit=crop" alt="Labs" loading="lazy">
+        <div class="sg-overlay"></div>
+        <div class="sg-border"></div>
+        <div class="sg-tag">🔬 Science Labs</div>
+      </div>
+      <div class="sg-item reveal">
+        <img class="sg-img" src="https://images.unsplash.com/photo-1576267423048-15c0040fec78?w=600&q=85&auto=format&fit=crop" alt="Sports" loading="lazy">
+        <div class="sg-overlay"></div>
+        <div class="sg-border"></div>
+        <div class="sg-tag">🏃 Sports Ground</div>
+      </div>
+      <div class="sg-item reveal">
+        <img class="sg-img" src="https://images.unsplash.com/photo-1509062522246-3755977927d7?w=600&q=85&auto=format&fit=crop" alt="Library" loading="lazy">
+        <div class="sg-overlay"></div>
+        <div class="sg-border"></div>
+        <div class="sg-tag">📖 Library</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAMS -->
+<section id="programs">
+  <div class="prog-wrap">
+    <div class="prog-hdr reveal">
+      <div class="sec-badge" style="justify-content:center">Academics</div>
+      <h2 class="sec-h" style="text-align:center">Programs <em>Built to Excel</em></h2>
+      <p class="sec-p" style="margin:0 auto;text-align:center">From kindergarten to senior secondary — every stage thoughtfully designed for growth, curiosity, and excellence.</p>
+    </div>
+    <div class="prog-grid">
+      <div class="pg-card"><span class="pg-icon">🌱</span><div class="pg-grade">LKG – UKG</div><h3 class="pg-title">Pre-Primary</h3><p class="pg-desc">A nurturing, play-based environment that sparks curiosity, creativity, and a lifelong love for learning from the very start.</p><span class="pg-num">01</span></div>
+      <div class="pg-card"><span class="pg-icon">📚</span><div class="pg-grade">Grades 1 – 5</div><h3 class="pg-title">Primary School</h3><p class="pg-desc">Solid foundations in literacy, numeracy, science, and values — building blocks every successful learner needs.</p><span class="pg-num">02</span></div>
+      <div class="pg-card"><span class="pg-icon">🔬</span><div class="pg-grade">Grades 6 – 8</div><h3 class="pg-title">Middle School</h3><p class="pg-desc">Expanding horizons through science, social studies, languages, and arts — guiding students through their most curious years.</p><span class="pg-num">03</span></div>
+      <div class="pg-card"><span class="pg-icon">🎯</span><div class="pg-grade">Grades 9 – 10</div><h3 class="pg-title">Secondary (SSLC)</h3><p class="pg-desc">Rigorous CBSE board preparation with personalised faculty support, ensuring confidence and academic achievement.</p><span class="pg-num">04</span></div>
+      <div class="pg-card"><span class="pg-icon">🏆</span><div class="pg-grade">Grades 11 – 12</div><h3 class="pg-title">Higher Secondary (HSC)</h3><p class="pg-desc">Science, Commerce, and Arts streams — preparing students for top universities and professional careers across India.</p><span class="pg-num">05</span></div>
+      <div class="pg-card"><span class="pg-icon">🌟</span><div class="pg-grade">Co-Curricular</div><h3 class="pg-title">Beyond Classrooms</h3><p class="pg-desc">Sports, arts, music, yoga, NCC, cultural events, and community service — because education is so much more than books.</p><span class="pg-num">06</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ACHIEVEMENTS -->
+<section id="achievements">
+  <div class="ach-wrap">
+    <div class="ach-hdr">
+      <div class="reveal">
+        <div class="sec-badge">Awards & Honours</div>
+        <h2 class="sec-h">Our <em>Achievements</em></h2>
+      </div>
+      <p class="sec-p reveal">Decades of dedicated teaching, student brilliance, and community service — recognised at every level from district to national.</p>
+    </div>
+    <div class="ach-grid">
+      <div class="ach-c"><div class="ach-ico">🥇</div><div class="ach-yr">2023–24</div><h4 class="ach-title">100% Class X Results</h4><p class="ach-desc">All CBSE Class X students passed with distinction — the highest result in school history.</p><span class="ach-trophy">🏆</span></div>
+      <div class="ach-c"><div class="ach-ico">🎖️</div><div class="ach-yr">2022–23</div><h4 class="ach-title">Best School Award</h4><p class="ach-desc">Recognised by WS SCHOOLS Society as the Best School for Academic Excellence in the WS network.</p><span class="ach-trophy">🏆</span></div>
+      <div class="ach-c"><div class="ach-ico">🏅</div><div class="ach-yr">2023</div><h4 class="ach-title">District Sports Champions</h4><p class="ach-desc">Cricket and kabaddi teams won the Kanchipuram District Inter-School Tournament.</p><span class="ach-trophy">🏆</span></div>
+      <div class="ach-c"><div class="ach-ico">🎨</div><div class="ach-yr">2023</div><h4 class="ach-title">National Art Competition</h4><p class="ach-desc">Three students won national prizes at the Bal Bhavan National Art Festival in New Delhi.</p><span class="ach-trophy">🏆</span></div>
+      <div class="ach-c"><div class="ach-ico">📖</div><div class="ach-yr">2022</div><h4 class="ach-title">State Quiz Champions</h4><p class="ach-desc">Science Quiz team represented Tamil Nadu at the national CBSE Science Challenge finals.</p><span class="ach-trophy">🏆</span></div>
+      <div class="ach-c"><div class="ach-ico">🌱</div><div class="ach-yr">2022</div><h4 class="ach-title">Eco-Friendly School</h4><p class="ach-desc">Green School Initiative certification for outstanding campus environmental practices and sustainability.</p><span class="ach-trophy">🏆</span></div>
+      <div class="ach-c"><div class="ach-ico">🎭</div><div class="ach-yr">2021</div><h4 class="ach-title">Cultural Excellence</h4><p class="ach-desc">First place at the WS Zonal Cultural Festival across dance, drama, and music competitions.</p><span class="ach-trophy">🏆</span></div>
+      <div class="ach-c"><div class="ach-ico">💻</div><div class="ach-yr">2021</div><h4 class="ach-title">Digital School Award</h4><p class="ach-desc">Recognised for 100% student online participation during pandemic — a model for digital education in Tamil Nadu.</p><span class="ach-trophy">🏆</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- EVENTS -->
+<section id="events">
+  <div class="ev-wrap">
+    <div class="ev-hdr">
+      <div class="reveal">
+        <div class="sec-badge">News & Events</div>
+        <h2 class="sec-h">Life at <em>Demo School</em></h2>
+      </div>
+      <a href="#gallery" class="btn-ghost reveal" style="white-space:nowrap"><span>View All Photos →</span></a>
+    </div>
+    <div class="ev-grid">
+      <div class="ev-main reveal">
+        <img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=900&q=85&auto=format&fit=crop" alt="Annual Day" loading="lazy">
+        <div class="ev-main-overlay"></div>
+        <div class="ev-main-content">
+          <span class="ev-tag">⭐ Annual Day 2026</span>
+          <h3 class="ev-main-title">Grand Annual Day Celebration 2026–27</h3>
+          <div class="ev-meta"><span>📅 March 15, 2024</span><span>·</span><span>🏛️ School Auditorium</span></div>
+        </div>
+      </div>
+      <div class="ev-side">
+        <div class="ev-card reveal">
+          <img src="https://images.unsplash.com/photo-1576267423048-15c0040fec78?w=600&q=85&auto=format&fit=crop" alt="Sports Day" loading="lazy">
+          <div class="ev-card-overlay"></div>
+          <div class="ev-card-content">
+            <div class="ev-card-tag">🏃 Sports Day</div>
+            <div class="ev-card-title">Inter-House Sports Meet 2026</div>
+            <div class="ev-card-date">January 26, 2026 · Sports Ground</div>
+          </div>
+        </div>
+        <div class="ev-card reveal">
+          <img src="https://images.unsplash.com/photo-1544717305-2782549b5136?w=600&q=85&auto=format&fit=crop" alt="Vivekananda Day" loading="lazy">
+          <div class="ev-card-overlay"></div>
+          <div class="ev-card-content">
+            <div class="ev-card-tag">🪷 Cultural Day</div>
+            <div class="ev-card-title">Friendship Day Celebration</div>
+            <div class="ev-card-date">January 12, 2026 · School Ground</div>
+          </div>
+        </div>
+        <div class="ev-card reveal">
+          <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?w=600&q=85&auto=format&fit=crop" alt="Science Fair" loading="lazy">
+          <div class="ev-card-overlay"></div>
+          <div class="ev-card-content">
+            <div class="ev-card-tag">🔬 Science Fair</div>
+            <div class="ev-card-title">CBSE Science Exhibition 2026</div>
+            <div class="ev-card-date">February 10, 2026 · Labs</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="gal-wrap">
+    <div class="gal-hdr reveal">
+      <div class="sec-badge" style="justify-content:center">Photo Gallery</div>
+      <h2 class="sec-h" style="text-align:center">Moments that <em>Matter</em></h2>
+    </div>
+    <div class="gal-filters">
+      <button class="gf active" data-filter="all">All Photos</button>
+      <button class="gf" data-filter="campus">Campus</button>
+      <button class="gf" data-filter="events">Events</button>
+      <button class="gf" data-filter="sports">Sports</button>
+      <button class="gf" data-filter="academics">Academics</button>
+    </div>
+    <div class="gal-grid">
+      <div class="gi" data-cat="campus"><img src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=900&q=85&auto=format&fit=crop" alt="School Building" loading="lazy"><div class="gi-ov"><span class="gi-zoom">🔍</span></div><div class="gi-border"></div></div>
+      <div class="gi" data-cat="events"><img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=500&q=85&auto=format&fit=crop" alt="Annual Day" loading="lazy"><div class="gi-ov"><span class="gi-zoom">🔍</span></div><div class="gi-border"></div></div>
+      <div class="gi" data-cat="sports"><img src="https://images.unsplash.com/photo-1576267423048-15c0040fec78?w=500&q=85&auto=format&fit=crop" alt="Sports" loading="lazy"><div class="gi-ov"><span class="gi-zoom">🔍</span></div><div class="gi-border"></div></div>
+      <div class="gi" data-cat="academics"><img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=500&q=85&auto=format&fit=crop" alt="Classroom" loading="lazy"><div class="gi-ov"><span class="gi-zoom">🔍</span></div><div class="gi-border"></div></div>
+      <div class="gi" data-cat="academics"><img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?w=700&q=85&auto=format&fit=crop" alt="Library" loading="lazy"><div class="gi-ov"><span class="gi-zoom">🔍</span></div><div class="gi-border"></div></div>
+      <div class="gi" data-cat="events"><img src="https://images.unsplash.com/photo-1544717305-2782549b5136?w=500&q=85&auto=format&fit=crop" alt="Cultural" loading="lazy"><div class="gi-ov"><span class="gi-zoom">🔍</span></div><div class="gi-border"></div></div>
+      <div class="gi" data-cat="sports"><img src="https://images.unsplash.com/photo-1587280501635-68a0e82cd5ff?w=500&q=85&auto=format&fit=crop" alt="Athletics" loading="lazy"><div class="gi-ov"><span class="gi-zoom">🔍</span></div><div class="gi-border"></div></div>
+      <div class="gi" data-cat="campus"><img src="https://images.unsplash.com/photo-1564981797816-1043664bf78d?w=500&q=85&auto=format&fit=crop" alt="Campus" loading="lazy"><div class="gi-ov"><span class="gi-zoom">🔍</span></div><div class="gi-border"></div></div>
+    </div>
+  </div>
+</section>
+<div class="lb" id="lb"><button class="lb-x" onclick="closeLB()">✕</button><img id="lbImg" src="" alt=""></div>
+
+<!-- PILLARS -->
+<section id="pillars">
+  <div class="pillars-wrap">
+    <div>
+      <div class="sec-badge reveal">Our Philosophy</div>
+      <h2 class="sec-h reveal">Four Pillars of<br><em>Our Legacy</em></h2>
+      <div class="pl-list">
+        <div class="pl-item active"><div class="pl-n">01</div><div class="pl-c"><h4>Affordable Quality Education</h4><p>Our non-commercial mission ensures every child, regardless of financial background, receives world-class education.</p></div></div>
+        <div class="pl-item"><div class="pl-n">02</div><div class="pl-c"><h4>Values-Driven Learning</h4><p>Rooted in WS's teachings — developing moral character alongside academic excellence in every student.</p></div></div>
+        <div class="pl-item"><div class="pl-n">03</div><div class="pl-c"><h4>Community Commitment</h4><p>Serving middle-class and working families of suburban Chennai — uplifting generations through educational access.</p></div></div>
+        <div class="pl-item"><div class="pl-n">04</div><div class="pl-c"><h4>Holistic Development</h4><p>Sports, arts, culture, yoga, and service complete the human being — education that transcends textbooks.</p></div></div>
+      </div>
+    </div>
+    <div class="sphere-scene">
+      <div class="sphere-canvas-wrap">
+        <div class="sphere-glow"></div>
+        <canvas id="sphere-canvas"></canvas>
+        <div class="sphere-ring sr1"></div>
+        <div class="sphere-ring sr2"></div>
+        <div class="sphere-ring sr3"></div>
+        <div class="sphere-label sl1">Excellence</div>
+        <div class="sphere-label sl2">Community</div>
+        <div class="sphere-label sl3">Values</div>
+        <div class="sphere-label sl4">Holistic</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FACILITIES -->
+<section id="facilities">
+  <div class="fac-wrap">
+    <div class="fac-hdr">
+      <div class="reveal">
+        <div class="sec-badge">Campus Life</div>
+        <h2 class="sec-h">World-Class<br><em>Facilities</em></h2>
+      </div>
+      <p class="sec-p reveal">Every space on our campus is designed to inspire, challenge, and support the full spectrum of student growth — mind, body, and spirit.</p>
+    </div>
+    <div class="fac-grid">
+      <div class="fc-card"><span class="fc-ico">🏫</span><div class="fc-name">Smart Classrooms</div><div class="fc-desc">Interactive boards & modern technology</div></div>
+      <div class="fc-card"><span class="fc-ico">🔬</span><div class="fc-name">Science Labs</div><div class="fc-desc">Physics, Chemistry & Biology labs</div></div>
+      <div class="fc-card"><span class="fc-ico">💻</span><div class="fc-name">Computer Lab</div><div class="fc-desc">High-speed internet & latest PCs</div></div>
+      <div class="fc-card"><span class="fc-ico">📚</span><div class="fc-name">Library</div><div class="fc-desc">5000+ books & digital resources</div></div>
+      <div class="fc-card"><span class="fc-ico">🏃</span><div class="fc-name">Sports Ground</div><div class="fc-desc">Cricket, football & athletics track</div></div>
+      <div class="fc-card"><span class="fc-ico">🎨</span><div class="fc-name">Art Studio</div><div class="fc-desc">Drawing, painting & craft room</div></div>
+      <div class="fc-card"><span class="fc-ico">🎵</span><div class="fc-name">Music Room</div><div class="fc-desc">Vocal & instrumental training</div></div>
+      <div class="fc-card"><span class="fc-ico">🏛️</span><div class="fc-name">Auditorium</div><div class="fc-desc">Events, dramas & assemblies</div></div>
+      <div class="fc-card"><span class="fc-ico">🧘</span><div class="fc-name">Yoga Hall</div><div class="fc-desc">Daily yoga & meditation sessions</div></div>
+      <div class="fc-card"><span class="fc-ico">🍽️</span><div class="fc-name">Canteen</div><div class="fc-desc">Hygienic & nutritious meals daily</div></div>
+      <div class="fc-card"><span class="fc-ico">🚌</span><div class="fc-name">Transport</div><div class="fc-desc">Safe school bus service</div></div>
+      <div class="fc-card"><span class="fc-ico">🏥</span><div class="fc-name">Medical Room</div><div class="fc-desc">First aid & health support</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials" style="background:radial-gradient(ellipse at 50% 100%,rgba(201,149,42,.04) 0%,transparent 60%)">
+  <div class="testi-wrap">
+    <div class="testi-hdr reveal">
+      <div class="sec-badge" style="justify-content:center">Alumni Stories</div>
+      <h2 class="sec-h" style="text-align:center">Voices That <em>Inspire</em></h2>
+    </div>
+    <div class="testi-grid">
+      <div class="tc"><div class="tc-stars">★★★★★</div><p class="tc-quote">"WS didn't just teach me academics — it taught me integrity, discipline, and to dream big. The teachers here were our second family. The school ambience is so good and they are real role models."</p><div class="tc-author"><div class="tc-av">RK</div><div><div class="tc-name">Ravi Kumar</div><div class="tc-role">Software Engineer · Batch 2010</div></div></div></div>
+      <div class="tc"><div class="tc-stars">★★★★★</div><p class="tc-quote">"The values instilled at WS have been my compass through every challenge. I owe my medical career to the strong foundation this school gave me — academically and as a human being."</p><div class="tc-author"><div class="tc-av">PL</div><div><div class="tc-name">Priya Lakshmi</div><div class="tc-role">MBBS Doctor · Batch 2012</div></div></div></div>
+      <div class="tc"><div class="tc-stars">★★★★★</div><p class="tc-quote">"As an affordable school with a giant heart, WS proved that financial constraints should never limit a child's potential. The infrastructure, care, and teaching — all truly exceptional."</p><div class="tc-author"><div class="tc-av">SM</div><div><div class="tc-name">Senthil Murugan</div><div class="tc-role">Civil Services · Batch 2008</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ADMISSION CTA -->
+<section id="admission">
+  <div class="cta-bg-orb cbo1"></div>
+  <div class="cta-bg-orb cbo2"></div>
+  <div class="cta-inner">
+    <div class="cta-live-badge">🎓 Admissions Open — 2026–27</div>
+    <h2 class="cta-h reveal">Begin Your Child's<br><em>Remarkable Journey</em></h2>
+    <p class="cta-p reveal">Join a 56-year legacy of excellence, values, and community. Seats are strictly limited — reach out today and secure your child's future.</p>
+    <div class="hero-cta reveal">
+      <a href="tel:9840813600" class="btn-main"><span>📞 9840813600</span></a>
+      <a href="mailto:ws@gmail.com" class="btn-ghost"><span>✉️ Email the Principal</span></a>
+    </div>
+    <div class="cta-details reveal">
+      <div class="cd"><div class="cd-dot"></div>CBSE Affiliated</div>
+      <div class="cd"><div class="cd-dot"></div>LKG to Class XII</div>
+      <div class="cd"><div class="cd-dot"></div>Co-Educational Day School</div>
+      <div class="cd"><div class="cd-dot"></div>Address</div>
+      <div class="cd"><div class="cd-dot"></div>Affordable Tuition Fees</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="fg-brand">
+        <h3>🪷 WS</h3>
+        <p>WS's School — a unit of the WS Educational Society (Regd.), shaping lives in Address since 1969.</p>
+        <a href="tel:9840813600" class="contact-chip">📞 9840813600</a>
+        <a href="mailto:ws@gmail.com" class="contact-chip" style="margin-top:8px">✉️ ws@gmail.com</a>
+        <a href="https://maps.app.goo.gl/y3KKwqYcskYMAdSh6" target="_blank" class="contact-chip" style="margin-top:8px">📍 Get Directions on Google Maps</a>
+      </div>
+      <div class="fg-col">
+        <h4>School</h4>
+        <ul>
+          <li><a href="#principal">Principal's Message</a></li>
+          <li><a href="#about">About WS</a></li>
+          <li><a href="#programs">Academic Programs</a></li>
+          <li><a href="#achievements">Awards & Achievements</a></li>
+          <li><a href="#pillars">Our Philosophy</a></li>
+        </ul>
+      </div>
+      <div class="fg-col">
+        <h4>Campus</h4>
+        <ul>
+          <li><a href="#showcase">School Photos</a></li>
+          <li><a href="#facilities">Facilities</a></li>
+          <li><a href="#events">Events & News</a></li>
+          <li><a href="#gallery">Photo Gallery</a></li>
+          <li><a href="#testimonials">Alumni Stories</a></li>
+        </ul>
+      </div>
+      <div class="fg-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="#">Address Line 1</a></li>
+          <li><a href="#">Address Line 2</a></li>
+          <li><a href="#">Address Line 3</a></li>
+          <li><a href="#">Address Line 4</a></li>
+          <li><a href="tel:9840813600">+91 9840813600</a></li>
+          <li><a >WS Official Site ↗</a></li>
+          <li><a >Website URL ↗</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 WS · WESOLVEWS2026 Society (Regd.)· All rights reserved</p>
+      <div class="footer-socials">
+        <a href="#" class="fsoc">f</a>
+        <a href="#" class="fsoc" style="font-size:.7rem">in</a>
+        <a href="#" class="fsoc" style="font-size:.65rem">𝕏</a>
+        <a href="#" class="fsoc">▶</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// 1. CUSTOM CURSOR
+// ═══════════════════════════════════════════════════════
+const dot = document.getElementById('cursorDot');
+const ring = document.getElementById('cursorRing');
+let mx=window.innerWidth/2, my=window.innerHeight/2;
+let rx=mx, ry=my;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+(function animCursor(){
+  dot.style.left = mx+'px'; dot.style.top = my+'px';
+  rx += (mx-rx)*.13; ry += (my-ry)*.13;
+  ring.style.left = rx+'px'; ring.style.top = ry+'px';
+  requestAnimationFrame(animCursor);
+})();
+document.querySelectorAll('a,button,.pg-card,.fc-card,.gi,.sg-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{dot.style.width='14px';dot.style.height='14px';ring.style.width='52px';ring.style.height='52px';ring.style.borderColor='rgba(245,200,66,.8)'});
+  el.addEventListener('mouseleave',()=>{dot.style.width='8px';dot.style.height='8px';ring.style.width='36px';ring.style.height='36px';ring.style.borderColor='rgba(245,200,66,.6)'});
+});
+
+// ═══════════════════════════════════════════════════════
+// 2. THREE.JS — GALAXY + FLOATING GEOMETRY BACKGROUND
+// ═══════════════════════════════════════════════════════
+(function(){
+  const canvas = document.getElementById('three-canvas');
+  const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 1000);
+  camera.position.z = 5;
+
+  window.addEventListener('resize',()=>{
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // PARTICLE GALAXY
+  const particleCount = 6000;
+  const positions = new Float32Array(particleCount * 3);
+  const colors = new Float32Array(particleCount * 3);
+  const c1 = new THREE.Color(0xc9952a); // gold
+  const c2 = new THREE.Color(0xe05a00); // saffron
+  const c3 = new THREE.Color(0x1a3a8a); // navy
+
+  for(let i=0; i<particleCount; i++){
+    const r = Math.random()*18 + 2;
+    const theta = Math.random()*Math.PI*2;
+    const phi = Math.acos(Math.random()*2-1);
+    positions[i*3]   = r * Math.sin(phi) * Math.cos(theta);
+    positions[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+    positions[i*3+2] = r * Math.cos(phi);
+    const t = Math.random();
+    const col = t < 0.5 ? c1.clone().lerp(c2, t*2) : c2.clone().lerp(c3, (t-.5)*2);
+    colors[i*3]=col.r; colors[i*3+1]=col.g; colors[i*3+2]=col.b;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions,3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors,3));
+  const mat = new THREE.PointsMaterial({size:.04, vertexColors:true, transparent:true, opacity:.75, sizeAttenuation:true});
+  const particles = new THREE.Points(geo,mat);
+  scene.add(particles);
+
+  // FLOATING ICOSAHEDRON (wireframe)
+  const icoGeo = new THREE.IcosahedronGeometry(1.2, 1);
+  const icoMat = new THREE.MeshBasicMaterial({color:0xc9952a, wireframe:true, transparent:true, opacity:.12});
+  const ico = new THREE.Mesh(icoGeo, icoMat);
+  ico.position.set(3, 1, -2);
+  scene.add(ico);
+
+  // FLOATING TORUS
+  const torusGeo = new THREE.TorusGeometry(.8, .22, 16, 60);
+  const torusMat = new THREE.MeshBasicMaterial({color:0xe05a00, wireframe:true, transparent:true, opacity:.1});
+  const torus = new THREE.Mesh(torusGeo, torusMat);
+  torus.position.set(-3.5, -1, -2);
+  scene.add(torus);
+
+  // FLOATING OCTAHEDRON
+  const octGeo = new THREE.OctahedronGeometry(.9);
+  const octMat = new THREE.MeshBasicMaterial({color:0xf5c842, wireframe:true, transparent:true, opacity:.09});
+  const oct = new THREE.Mesh(octGeo, octMat);
+  oct.position.set(-2.5, 2, -3);
+  scene.add(oct);
+
+  // MOUSE PARALLAX
+  let pmx=0, pmy=0;
+  document.addEventListener('mousemove', e=>{
+    pmx = (e.clientX/window.innerWidth - .5) * .4;
+    pmy = (e.clientY/window.innerHeight - .5) * -.3;
+  });
+
+  // GOLDEN ORBIT RINGS
+  const rings = [];
+  [[2.5,.1,0xc9952a,.18],[3.5,.1,0xe05a00,.1],[1.8,.08,0xf5c842,.08]].forEach(([rx,ry,col,op])=>{
+    const rg = new THREE.TorusGeometry(rx, ry*.5, 2, 100);
+    const rm = new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:op});
+    const r = new THREE.Mesh(rg,rm);
+    r.rotation.x = Math.PI/2.2 + Math.random()*.5;
+    r.rotation.z = Math.random()*Math.PI;
+    scene.add(r);
+    rings.push({mesh:r, speed:(.003+Math.random()*.003)*(Math.random()>.5?1:-1)});
+  });
+
+  let T=0;
+  function animate(){
+    requestAnimationFrame(animate);
+    T += .008;
+
+    particles.rotation.y += .0008;
+    particles.rotation.x += .0003;
+
+    // Mouse parallax
+    camera.position.x += (pmx - camera.position.x) * .03;
+    camera.position.y += (pmy - camera.position.y) * .03;
+    camera.lookAt(scene.position);
+
+    // Floating shapes
+    ico.rotation.x += .006; ico.rotation.y += .009;
+    ico.position.y = 1 + Math.sin(T*.7)*.35;
+
+    torus.rotation.x += .008; torus.rotation.z += .005;
+    torus.position.y = -1 + Math.cos(T*.5)*.3;
+
+    oct.rotation.x += .007; oct.rotation.y += .011;
+    oct.position.y = 2 + Math.sin(T*.9)*.4;
+
+    // Orbit rings
+    rings.forEach(r => { r.mesh.rotation.z += r.speed; });
+
+    renderer.render(scene,camera);
+  }
+  animate();
+})();
+
+// ═══════════════════════════════════════════════════════
+// 3. SPHERE CANVAS (Pillars section)
+// ═══════════════════════════════════════════════════════
+(function(){
+  const sc = document.getElementById('sphere-canvas');
+  if(!sc) return;
+  const sRenderer = new THREE.WebGLRenderer({canvas:sc, alpha:true, antialias:true});
+  const W=400, H=400;
+  sRenderer.setSize(W,H); sRenderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  const sScene = new THREE.Scene();
+  const sCam = new THREE.PerspectiveCamera(50, 1, .1, 100);
+  sCam.position.z = 3.5;
+
+  // Sphere with custom shader-like material
+  const sphereGeo = new THREE.SphereGeometry(1.3, 64, 64);
+  const sphereMat = new THREE.MeshBasicMaterial({color:0x0b1535, wireframe:false, transparent:true, opacity:.92});
+  const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+  sScene.add(sphere);
+
+  // Wireframe overlay
+  const wGeo = new THREE.SphereGeometry(1.32, 24, 24);
+  const wMat = new THREE.MeshBasicMaterial({color:0xc9952a, wireframe:true, transparent:true, opacity:.2});
+  const wSphere = new THREE.Mesh(wGeo, wMat);
+  sScene.add(wSphere);
+
+  // Dots on sphere surface
+  const dotCount = 80;
+  const dotGeo = new THREE.BufferGeometry();
+  const dp = new Float32Array(dotCount*3);
+  for(let i=0;i<dotCount;i++){
+    const phi = Math.acos(1-2*(i+.5)/dotCount);
+    const theta = Math.PI*(1+Math.sqrt(5))*(i+.5);
+    dp[i*3] = 1.35*Math.sin(phi)*Math.cos(theta);
+    dp[i*3+1] = 1.35*Math.sin(phi)*Math.sin(theta);
+    dp[i*3+2] = 1.35*Math.cos(phi);
+  }
+  dotGeo.setAttribute('position', new THREE.BufferAttribute(dp,3));
+  const dotMat = new THREE.PointsMaterial({color:0xf5c842, size:.06, transparent:true, opacity:.8});
+  const dots = new THREE.Points(dotGeo, dotMat);
+  sScene.add(dots);
+
+  // Equatorial glow ring
+  const eGeo = new THREE.TorusGeometry(1.35,.03,8,100);
+  const eMat = new THREE.MeshBasicMaterial({color:0xc9952a, transparent:true, opacity:.5});
+  const eRing = new THREE.Mesh(eGeo, eMat);
+  eRing.rotation.x = Math.PI/2;
+  sScene.add(eRing);
+
+  let sT=0;
+  function sAnimate(){
+    requestAnimationFrame(sAnimate);
+    sT+=.008;
+    sphere.rotation.y += .005;
+    wSphere.rotation.y += .004;
+    wSphere.rotation.x += .002;
+    dots.rotation.y += .006;
+    eRing.rotation.z += .003;
+    sCam.position.y = Math.sin(sT*.4)*.3;
+    sRenderer.render(sScene, sCam);
+  }
+  sAnimate();
+})();
+
+// ═══════════════════════════════════════════════════════
+// 4. INTERSECTION OBSERVER
+// ═══════════════════════════════════════════════════════
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('vis');
+      const n = e.target.querySelector('.stat-n');
+      if(n&&!n.dataset.done){ n.dataset.done=1; countUp(n,+n.dataset.target); }
+    }
+  });
+},{threshold:.1});
+document.querySelectorAll('.reveal,.stat-box,.pg-card,.ach-c,.fc-card,.tc,.gi,.pl-item,.ev-card,.ev-main,.sg-item').forEach(el=>io.observe(el));
+
+// Stagger
+['.pg-card','.ach-c','.fc-card','.tc','.gi','.pl-item','.stat-box','.sg-item']
+  .forEach(s=>document.querySelectorAll(s).forEach((c,i)=>c.style.transitionDelay=`${i*65}ms`));
+
+// ═══════════════════════════════════════════════════════
+// 5. COUNTER ANIMATION
+// ═══════════════════════════════════════════════════════
+function countUp(el, target, dur=2200){
+  const sfx = target===98?'%':'+';
+  let s=null;
+  (function step(ts){
+    if(!s) s=ts;
+    const p=Math.min((ts-s)/dur,1);
+    const e=1-Math.pow(1-p,3);
+    el.textContent=Math.floor(e*target)+(p===1?sfx:'');
+    if(p<1) requestAnimationFrame(step);
+  })(performance.now());
+}
+
+// ═══════════════════════════════════════════════════════
+// 6. NAV SCROLL
+// ═══════════════════════════════════════════════════════
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 70);
+});
+
+// ═══════════════════════════════════════════════════════
+// 7. MOBILE NAV
+// ═══════════════════════════════════════════════════════
+function toggleMob(){document.getElementById('mobMenu').classList.toggle('open')}
+function closeMob(){document.getElementById('mobMenu').classList.remove('open')}
+
+// ═══════════════════════════════════════════════════════
+// 8. 3D CARD TILT (About Card)
+// ═══════════════════════════════════════════════════════
+const ac = document.querySelector('.about-card');
+if(ac){
+  ac.addEventListener('mousemove',e=>{
+    const r = ac.getBoundingClientRect();
+    const rx = ((e.clientY-r.top)/r.height-.5)*18;
+    const ry = -((e.clientX-r.left)/r.width-.5)*18;
+    ac.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg) translateY(-10px)`;
+    ac.style.animation='none';
+  });
+  ac.addEventListener('mouseleave',()=>{ac.style.transform='';ac.style.animation='';});
+}
+
+// ═══════════════════════════════════════════════════════
+// 9. PILLAR ACTIVE STATE
+// ═══════════════════════════════════════════════════════
+document.querySelectorAll('.pl-item').forEach(item=>{
+  item.addEventListener('click',()=>{
+    document.querySelectorAll('.pl-item').forEach(i=>i.classList.remove('active'));
+    item.classList.add('active');
+  });
+});
+
+// ═══════════════════════════════════════════════════════
+// 10. GALLERY FILTER
+// ═══════════════════════════════════════════════════════
+document.querySelectorAll('.gf').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.gf').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const filter = btn.dataset.filter;
+    document.querySelectorAll('.gi').forEach(item=>{
+      const show = filter==='all' || item.dataset.cat===filter;
+      item.style.display = show ? '' : 'none';
+    });
+  });
+});
+
+// ═══════════════════════════════════════════════════════
+// 11. LIGHTBOX
+// ═══════════════════════════════════════════════════════
+document.querySelectorAll('.gi').forEach(item=>{
+  item.addEventListener('click',()=>{
+    document.getElementById('lbImg').src = item.querySelector('img').src;
+    document.getElementById('lb').classList.add('open');
+    document.body.style.overflow='hidden';
+  });
+});
+function closeLB(){
+  document.getElementById('lb').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.getElementById('lb').addEventListener('click',e=>{if(e.target===e.currentTarget)closeLB();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLB();});
+
+// ═══════════════════════════════════════════════════════
+// 12. SCROLL-BASED PARALLAX FOR HERO ORBS
+// ═══════════════════════════════════════════════════════
+window.addEventListener('scroll',()=>{
+  const sy = window.scrollY;
+  document.querySelectorAll('.orb').forEach((orb,i)=>{
+    orb.style.transform = `translateY(${sy*(0.15*(i+1))}px)`;
+  });
+});
+</script>
+</body>
+</html>
+
+
